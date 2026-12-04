@@ -20,6 +20,6 @@ jobs:
       - run: sleep 2 && curl --fail http://locahost:3000/health
       - uses: grafana/setup-k6-actions@v1
       - name: run the load test
-       run: k6 run test/load.js
+        run: k6 run test/load.js
       - name: Compare against the baseline
         run: node perf/compare.mjs
