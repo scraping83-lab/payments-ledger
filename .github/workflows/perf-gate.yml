@@ -4,8 +4,12 @@ on:
     branches: [main]
   push:
     branches: [main]
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch: 
 permissions:
   contents: read
+  issues: write
 jobs:
   gate:
     runs-on: ubuntu-latest
@@ -23,3 +27,16 @@ jobs:
         run: k6 run test/load.js
       - name: Compare against the baseline
         run: node perf/compare.mjs
+  nightly-issue:
+    if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 100 });
+            if (!open.some((issue) => issue.title === "Performance regression")) {
+              await github.rest.issues.create({ ...context.repo, title: "performance regression", body: `The performance gate failed on ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
+              }
+              
