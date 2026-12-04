@@ -37,6 +37,6 @@ jobs:
           script: |
             const { data: open } = await github.rest.issues.listForRepo({ ...context.repo, state: "open", per_page: 100 });
             if (!open.some((issue) => issue.title === "Performance regression")) {
-              await github.rest.issues.create({ ...context.repo, title: "performance regression", body: `The performance gate failed on ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
+              await github.rest.issues.create({ ...context.repo, title: "Performance regression", body: `The performance gate failed on ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}` });
               }
               
